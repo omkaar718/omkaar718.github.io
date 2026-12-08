@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaRo | Omkar Prabhune</title>
+<meta name="description" content="TaRo is a training-free method that speeds up streaming video-language models by reusing KV candidates across frames.">
+<meta name="author" content="Omkar Prabhune">
+<meta property="og:type" content="article">
+<meta property="og:title" content="TaRo: Temporal Reuse of Top-Ranked KV Cache Entries for Efficient Streaming Video-Language Models">
+<meta property="og:description" content="TaRo is a training-free method that speeds up streaming video-language models by reusing KV candidates across frames.">
+<meta property="og:image" content="media/concept.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23296088'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23fff'%3EOP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../style.css">
+<script>document.documentElement.classList.add('js-anim');setTimeout(function(){if(!window.__siteReady)document.documentElement.classList.remove('js-anim')},3000)</script>
+<script src="../../main.js" defer></script>
+</head>
+<body class="project-page">
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../index.html">Omkar Prabhune</a>
+    <nav aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#citation">Citation</a>
+      <a class="nav-cv" href="../../index.html#research">All projects</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <header class="pp-head">
+    <h1>TaRo: Temporal Reuse of Top-Ranked KV Cache Entries for Efficient Streaming Video-Language Models</h1>
+    <p class="pp-authors">Soomin Lee, <a href="../../index.html">Omkar Prabhune</a>, Arghadip Das, Vijay Raghunathan, and <a href="https://engineering.purdue.edu/neis/">Younghyun Kim</a></p>
+    
+    <p class="pp-venue">arXiv preprint, 2026</p>
+    <p class="pp-buttons"><a class="primary" href="https://arxiv.org/abs/2611.35568">Paper</a><a class="primary" href="https://arxiv.org/pdf/2611.35568">PDF</a><a href="#citation">BibTeX</a></p>
+  </header>
+
+  <figure class="hero narrow"><a href="media/concept.jpg"><img src="media/concept.jpg" loading="lazy" alt="Exact top-k searches the full KV cache for every query. TaRo reuses a bank of candidates across frames and rescores it with the current query."></a><figcaption>Exact top-<em>k</em> searches the whole KV history at every frame. TaRo reuses a bank of candidates and rescores it with the current query.</figcaption></figure>
+
+<h2 id="overview">Overview</h2>
+<p>A streaming video-language model processes video while new frames keep arriving, as a live assistant, a wearable camera or a robot would. Every frame adds entries to the language model's key&ndash;value (KV) cache, so each new frame attends to a longer history and takes longer to process.</p>
+<p>TaRo is a training-free method that removes most of this repeated work. It keeps a small bank of candidate KV entries for each visual-token position, reuses the bank across frames, and rescores it with the current query. Across two models and two benchmarks, TaRo makes LLM prefill 1.37&times; to 3.58&times; faster than ReKV, and its per-frame latency grows by less than 5% as the history gets longer.</p>
+
+<h2 id="problem">The Problem: Finding the Top-<em>k</em> Entries Is the Expensive Part</h2>
+<p>Selective attention lets each query attend to only its <em>k</em> highest-scoring KV entries. This fixes the cost of attention itself, but finding those entries still means scoring the whole history at every step. With <em>k</em>&nbsp;=&nbsp;128, query&ndash;key scoring and top-<em>k</em> selection take 75.7% of LLM time for LLaVA-OneVision-0.5B and 59.0% for Qwen2.5-VL-3B.</p>
+<figure><a href="media/motivation.jpg"><img src="media/motivation.jpg" loading="lazy" alt="Four plots: search cost breakdown, query similarity over frame gap, bank coverage against query similarity, and coverage by bank size."></a><figcaption>(a) Search dominates LLM time under exact top-<em>k</em>. (b) Queries at the same visual-token position stay similar across nearby frames. (c) Higher query similarity goes with better coverage by an earlier bank. (d) Coverage of the current top-128 by a bank plus the current frame.</figcaption></figure>
+
+<h2 id="key-idea">Key Idea: Nearby Frames Ask Similar Questions</h2>
+<p>Streaming video gives a way to avoid the repeated search. Queries at the same visual-token position stay similar from frame to frame: the mean cosine similarity between adjacent steps is 0.752 for LLaVA and 0.829 for Qwen. When two queries are similar, the candidates selected by the earlier one cover most of what the later one needs, reaching 94.0% and 99.1% coverage when the similarity is at least 0.95.</p>
+<p>The candidates found for one frame can therefore serve the next frames, as long as something checks when they have gone stale.</p>
+
+<h2 id="how-it-works">How It Works</h2>
+<figure><a href="media/method.jpg"><img src="media/method.jpg" loading="lazy" alt="TaRo runs inside each LLM layer during video prefill. A stored bank of candidate indices is combined with the current frame&#x27;s keys, rescored with the current query, and refreshed when the query changes."></a><figcaption>TaRo inside an LLM layer: selection with the current query, and the refresh that rebuilds the bank.</figcaption></figure>
+<p><strong>Candidate banks.</strong> For every layer, query head and visual-token position, TaRo stores the indices of up to <em>M</em> past KV entries selected by a full-history search. The bank holds indices only, and the complete KV cache is kept.</p>
+<p><strong>Reuse and rescoring.</strong> For a new frame, the current query scores the bank together with the current frame's own keys and picks the top <em>k</em> for attention. The selected set can therefore change from frame to frame, even though the bank is the same. Each step scores a bounded number of keys that does not grow with the history.</p>
+<p><strong>Query-guided refresh.</strong> TaRo compares the current query with the reference query saved when the bank was built. When their cosine similarity falls below a threshold, or the bank reaches an age limit, a full-history search rebuilds the bank and also selects the attention set for that frame.</p>
+<p>TaRo changes only how keys are searched and selected. The model weights are untouched, and the main experiments use <em>M</em>&nbsp;=&nbsp;512 and <em>k</em>&nbsp;=&nbsp;128.</p>
+
+<h2 id="results">Results</h2>
+<p>We evaluate on LLaVA-OneVision-0.5B and Qwen2.5-VL-3B with subsets of OVO-Bench (182 questions) and StreamingBench (87 questions), on an NVIDIA H100.</p>
+<p class="table-title">Vision + LLM latency, ms per original frame (lower is better)</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Model</th><th>Method</th><th>OVO-Bench</th><th>StreamingBench</th></tr></thead>
+<tbody>
+<tr><td rowspan="3">LLaVA-OneVision-0.5B</td><td>Exact top-<em>k</em></td><td>35.66</td><td>36.35</td></tr>
+<tr><td>ReKV</td><td>36.85</td><td>37.13</td></tr>
+<tr class="ours"><td>TaRo</td><td>25.42</td><td>25.77</td></tr>
+<tr><td rowspan="3">Qwen2.5-VL-3B</td><td>Exact top-<em>k</em></td><td>39.25</td><td>39.97</td></tr>
+<tr><td>ReKV</td><td>54.18</td><td>53.79</td></tr>
+<tr class="ours"><td>TaRo</td><td>41.69</td><td>41.95</td></tr>
+</tbody></table></div>
+<p>On LLaVA, TaRo has about 29% lower latency than exact top-<em>k</em> and about 31% lower than ReKV. On Qwen its latency is 22% to 23% lower than ReKV and 5% to 6% higher than exact top-<em>k</em> at these history lengths. Its advantage grows with the history: between early and late parts of the stream, TaRo's LLM latency rises by 2.7% to 4.9%, while exact top-<em>k</em> rises by 38.9% to 99.1%.</p>
+<p class="table-title">Multiple-choice accuracy, % (higher is better)</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Model</th><th>Method</th><th>OVO-Bench</th><th>StreamingBench</th></tr></thead>
+<tbody>
+<tr><td rowspan="4">LLaVA-OneVision-0.5B</td><td>Dense attention</td><td>45.05</td><td>62.07</td></tr>
+<tr><td>Exact top-<em>k</em></td><td>44.51</td><td>56.32</td></tr>
+<tr><td>ReKV</td><td>42.31</td><td>58.62</td></tr>
+<tr class="ours"><td>TaRo</td><td>48.90</td><td>62.07</td></tr>
+<tr><td rowspan="4">Qwen2.5-VL-3B</td><td>Dense attention</td><td>70.33</td><td>78.16</td></tr>
+<tr><td>Exact top-<em>k</em></td><td>68.13</td><td>75.86</td></tr>
+<tr><td>ReKV</td><td>70.33</td><td>79.31</td></tr>
+<tr class="ours"><td>TaRo</td><td>68.68</td><td>74.71</td></tr>
+</tbody></table></div>
+<p>Accuracy stays close to exact top-<em>k</em> on Qwen and is higher on LLaVA. Relative to ReKV, the change ranges from &minus;4.60 to +6.59 percentage points.</p>
+<figure class="narrow"><a href="media/ablation.jpg"><img src="media/ablation.jpg" loading="lazy" alt="Accuracy against the refresh threshold, and a bar chart comparing fixed-interval refresh with TaRo on counting questions."></a><figcaption>Refresh policy on Qwen, StreamingBench. At a similar refresh rate, query-guided refresh answers 10 of 16 counting questions correctly and fixed-interval refresh answers 5.</figcaption></figure>
+<p>TaRo keeps the full KV history, so it does not reduce the memory that the cache takes. The <a href="https://arxiv.org/abs/2611.35568">paper</a> has the full latency tables by history length, the per-task accuracy and the supplementary analyses.</p>
+
+  <h2 id="citation">Citation</h2>
+  <pre class="bibtex"><code>@article{lee2026taro,
+  author  = {Lee, Soomin and Prabhune, Omkar and Das, Arghadip and Raghunathan, Vijay and Kim, Younghyun},
+  title   = {TaRo: Temporal Reuse of Top-Ranked KV Cache Entries for Efficient Streaming Video-Language Models},
+  journal = {arXiv preprint arXiv:2611.35568},
+  year    = {2026}
+}</code></pre>
+
+  <p class="pp-back"><a href="../../index.html#research">&larr; All projects</a></p>
+</main>
+
+<footer class="wrap">
+  <p>&copy; 2026 Omkar Prabhune &middot; <a href="mailto:oprabhun@purdue.edu">oprabhun@purdue.edu</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content-aware offloading | Omkar Prabhune</title>
+<meta name="description" content="A content-aware offloading framework that keeps regions of interest sharp and downscales the rest before an embedded device sends an image to an edge server.">
+<meta name="author" content="Omkar Prabhune">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Content-aware Input Scaling and Deep Learning Computation Offloading for Low-Latency Embedded Vision">
+<meta property="og:description" content="A content-aware offloading framework that keeps regions of interest sharp and downscales the rest before an embedded device sends an image to an edge server.">
+<meta property="og:image" content="media/concept.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23296088'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23fff'%3EOP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../style.css">
+<script>document.documentElement.classList.add('js-anim');setTimeout(function(){if(!window.__siteReady)document.documentElement.classList.remove('js-anim')},3000)</script>
+<script src="../../main.js" defer></script>
+</head>
+<body class="project-page">
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../index.html">Omkar Prabhune</a>
+    <nav aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#citation">Citation</a>
+      <a class="nav-cv" href="../../index.html#research">All projects</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <header class="pp-head">
+    <h1>Content-aware Input Scaling and Deep Learning Computation Offloading for Low-Latency Embedded Vision</h1>
+    <p class="pp-authors"><a href="../../index.html">Omkar Prabhune</a>*, Tianen Chen*, and <a href="https://engineering.purdue.edu/neis/">Younghyun Kim</a></p>
+    <p class="pp-affil">Purdue University and University of Wisconsin&ndash;Madison &middot; *equal contribution</p>
+    <p class="pp-venue">CVPR 2024 Embedded Vision Workshop</p>
+    <p class="pp-buttons"><a class="primary" href="https://openaccess.thecvf.com/content/CVPR2024W/EVW/html/Prabhune_Content-aware_Input_Scaling_and_Deep_Learning_Computation_Offloading_for_Low-Latency_CVPRW_2024_paper.html">Paper</a><a class="primary" href="https://openaccess.thecvf.com/content/CVPR2024W/EVW/papers/Prabhune_Content-aware_Input_Scaling_and_Deep_Learning_Computation_Offloading_for_Low-Latency_CVPRW_2024_paper.pdf">PDF</a><a href="#citation">BibTeX</a></p>
+  </header>
+
+  <figure class="hero narrow"><a href="media/concept.jpg"><img src="media/concept.jpg" loading="lazy" alt="Four ways to run face identification from an XR device: on the device, full offloading, partial offloading, and the proposed content-aware offloading."></a><figcaption>(a) No offloading. (b) Full offloading. (c) Partial offloading. (d) Our content-aware offloading, which sends the important regions in high resolution and the rest in low resolution.</figcaption></figure>
+
+<h2 id="overview">Overview</h2>
+<p>Embedded vision systems such as extended reality (XR) devices have little computing power, and many of their applications need answers within tight latency limits. Offloading the deep learning model to an edge server helps, but sending the camera image takes time. If the image is shrunk to send it faster, the details that the model needs are lost.</p>
+<p>We propose content-aware offloading. A lightweight model on the device finds the regions that matter for the task. The device keeps those regions at full resolution, downscales the rest, and sends the result to the server. Under the same latency limits, this raises face identification accuracy by 16.5% to 17.3% on average over uniform downscaling.</p>
+
+<h2 id="key-idea">Key Idea: Not Every Pixel Matters for the Task</h2>
+<p>In face identification, the faces carry the information and the background does not. Finding where the faces are is a much easier task than telling whose faces they are, and a small model on the device can do it quickly. The device then spends its limited transmission budget on the regions of interest (ROIs), and the server runs the heavy model on an image whose important parts are intact.</p>
+<figure class="narrow"><a href="media/example.jpg"><img src="media/example.jpg" loading="lazy" alt="An image split into an 8 by 8 grid. With a higher scaling factor, more patches around the faces are kept at high resolution."></a><figcaption>Coarse segmentation with three scaling factors. A higher scaling factor keeps more patches at the original resolution.</figcaption></figure>
+
+<h2 id="how-it-works">How It Works</h2>
+<figure><a href="media/pipeline.jpg"><img src="media/pipeline.jpg" loading="lazy" alt="Pipeline: offline workload analysis; on the client, coarse segmentation, parameter optimization and downscaling; on the server, merging and the downstream model."></a><figcaption>The offloading pipeline: an offline analysis, the client-side scaling, and the server-side task.</figcaption></figure>
+<p><strong>Coarse segmentation.</strong> We define a new task: divide the image into an <em>N</em>&times;<em>N</em> grid and predict, for each patch, whether it contains part of an ROI. A trimmed MobileNetV3-Small backbone is trained so that its output feature map is this grid of probabilities.</p>
+<figure class="narrow"><a href="media/designflow.jpg"><img src="media/designflow.jpg" loading="lazy" alt="A training image passes through a lightweight CNN backbone; the output feature map is projected back onto the image to mark ROI patches."></a><figcaption>The coarse segmentation model predicts ROI patches directly from its feature map.</figcaption></figure>
+<p><strong>Two control parameters.</strong> A scaling factor sets how many patches stay at full resolution, and a resolution factor sets how much the remaining patches are downscaled. Together they determine both the amount of data to send and the accuracy of the task on the server.</p>
+<p><strong>Offline workload analysis.</strong> Before deployment, we model the transmission latency for each pair of parameter values and each data rate, and we measure the task accuracy for each pair on a validation set.</p>
+<p><strong>Online adaptation.</strong> At run time, the device takes the current data rate and the latency limit, keeps the parameter pairs that meet the limit, and picks the one with the highest profiled accuracy. The system thus adapts to changing wireless conditions.</p>
+
+<h2 id="results">Results</h2>
+<p>The client is a Raspberry Pi 4. Coarse segmentation and image partitioning take 46 ms per image, while running face identification on the device takes more than 2.8 seconds. The server runs a pre-trained ArcFace model, and the baseline downscales the whole image uniformly to meet the same latency limit.</p>
+<figure><a href="media/accuracy.jpg"><img src="media/accuracy.jpg" loading="lazy" alt="Three plots of face identification accuracy against latency constraint at 10, 5 and 1 MBps. The proposed method reaches high accuracy at much lower latency than the baseline."></a><figcaption>Face identification accuracy against the latency limit, at data rates of 10, 5 and 1 MBps.</figcaption></figure>
+<p>The method outperforms uniform downscaling at all three data rates, with 16.5% to 17.3% higher accuracy on average. The gain is largest under tight latency limits, where uniform downscaling destroys the facial details.</p>
+<h3>Other Tasks</h3>
+<div class="fig-row">
+<figure><a href="media/othertasks_a.jpg"><img src="media/othertasks_a.jpg" loading="lazy" alt="Bar chart of keypoint detection mAP against latency constraint; our method is above the baseline at every constraint."></a><figcaption>Person keypoint detection on COCO, 5 MBps.</figcaption></figure>
+<figure><a href="media/othertasks_b.jpg"><img src="media/othertasks_b.jpg" loading="lazy" alt="Bar chart of instance segmentation mAP against latency constraint; our method is above the baseline at every constraint."></a><figcaption>Person instance segmentation on COCO, 5 MBps.</figcaption></figure>
+</div>
+<p>The same lightweight model, retrained to find persons, serves person keypoint detection and instance segmentation on COCO. At a latency limit of 16 ms, it outperforms the baseline by 5.9% in mAP on instance segmentation.</p>
+<p>The <a href="https://openaccess.thecvf.com/content/CVPR2024W/EVW/html/Prabhune_Content-aware_Input_Scaling_and_Deep_Learning_Computation_Offloading_for_Low-Latency_CVPRW_2024_paper.html">paper</a> has the latency model, the parameter optimization and the full experimental setup.</p>
+
+  <h2 id="citation">Citation</h2>
+  <pre class="bibtex"><code>@InProceedings{Prabhune_2024_CVPR,
+  author    = {Prabhune, Omkar and Chen, Tianen and Kim, Younghyun},
+  title     = {Content-aware Input Scaling and Deep Learning Computation Offloading for Low-Latency Embedded Vision},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Workshops},
+  month     = {June},
+  year      = {2024},
+  pages     = {2218--2226}
+}</code></pre>
+
+  <p class="pp-back"><a href="../../index.html#research">&larr; All projects</a></p>
+</main>
+
+<footer class="wrap">
+  <p>&copy; 2026 Omkar Prabhune &middot; <a href="mailto:oprabhun@purdue.edu">oprabhun@purdue.edu</a></p>
+</footer>
+
+</body>
+</html>

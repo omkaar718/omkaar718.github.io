@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLASH | Omkar Prabhune</title>
+<meta name="description" content="FLASH is an efficient listwise passage reranker that compresses each query-passage pair into a few semantic tokens and scores all candidates in one decoder step.">
+<meta name="author" content="Omkar Prabhune">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Fast Listwise Passage Reranking via Semantic Tokens">
+<meta property="og:description" content="FLASH is an efficient listwise passage reranker that compresses each query-passage pair into a few semantic tokens and scores all candidates in one decoder step.">
+<meta property="og:image" content="media/overview.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23296088'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23fff'%3EOP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../style.css">
+<script>document.documentElement.classList.add('js-anim');setTimeout(function(){if(!window.__siteReady)document.documentElement.classList.remove('js-anim')},3000)</script>
+<script src="../../main.js" defer></script>
+</head>
+<body class="project-page">
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../index.html">Omkar Prabhune</a>
+    <nav aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#citation">Citation</a>
+      <a class="nav-cv" href="../../index.html#research">All projects</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <header class="pp-head">
+    <h1>Fast Listwise Passage Reranking via Semantic Tokens</h1>
+    <p class="pp-authors"><a href="../../index.html">Omkar Prabhune</a>, Xijun Wang, Nan Bi, Haiyan Wang, Shima Alizadeh, Anoop Jain, Yu Lou, and Junbang Liang</p>
+    <p class="pp-affil">Purdue University and Amazon</p>
+    <p class="pp-venue">IJCNLP-AACL 2026 <span class="badge">Oral</span></p>
+    <p class="pp-buttons"><a class="primary" href="https://aclanthology.org/2026.aacl-long.217/">Paper</a><a class="primary" href="https://aclanthology.org/2026.aacl-long.217.pdf">PDF</a><a href="#citation">BibTeX</a></p>
+  </header>
+
+  <figure class="hero"><a href="media/overview.jpg"><img src="media/overview.jpg" loading="lazy" alt="FLASH architecture: a pointwise encoder, a semantic token compressor, and a listwise decoder that scores all passages in one step."></a><figcaption>FLASH encodes each query&ndash;passage pair, compresses it into a few semantic tokens, and scores every passage in a single decoder step.</figcaption></figure>
+
+<h2 id="overview">Overview</h2>
+<p>A search system first retrieves a set of candidate passages and then reranks them. Listwise rerankers compare the candidates with one another and rank well, but they read the full text of every passage in one long input, and many of them generate the ranking token by token. That makes them slow and costly.</p>
+<p>FLASH keeps the listwise comparison and removes the long input. It compresses each query&ndash;passage pair into a few semantic tokens and scores all candidates jointly in a single decoder step. With a T5-base backbone, FLASH reaches a higher average nDCG@10 than efficient reranking baselines on TREC and BEIR benchmarks at about the same latency. FLASH-Lite, a variant that encodes passages offline, answers a query 11.25&times; faster than the MVP baseline.</p>
+
+<h2 id="problem">The Problem: Listwise Quality at Pointwise Cost</h2>
+<p>Pointwise rerankers score each passage on its own. They are efficient and scale well, but they never compare candidates. Listwise rerankers do compare them, at the price of long inputs and repeated inference. Earlier efficient listwise methods reduce this cost, but each gives something up: some still process every token, some compress a passage into a single vector and lose information, and some score passage representations independently.</p>
+<p>FLASH combines properties that earlier methods offer only separately: query-aware compression, several vectors per passage, joint scoring in one step, optional offline passage encoding, and a token budget that can be changed at inference time.</p>
+
+<h2 id="how-it-works">How It Works</h2>
+<p><strong>Pointwise encoding.</strong> Each passage is paired with the query and encoded on its own, so the model never builds one long input over all candidates. The query and passage still interact inside the encoder.</p>
+<p><strong>Semantic Token Compressor.</strong> A set of <em>K</em> learnable vectors attends over the encoder output of each pair, and each vector produces one semantic token by weighted pooling. This step adds no encoder layers.</p>
+<p><strong>Single-step listwise scoring.</strong> The semantic tokens of all passages are concatenated into one compact memory. The decoder starts from the pooled query tokens, attends to this memory once, and produces a single vector. A dot product between that vector and each passage's pooled tokens gives the passage's score. Because the decoder sees every candidate, each score depends on the whole candidate set.</p>
+<p><strong>A configurable token budget.</strong> Training supervises the ranking for every prefix of the tokens, from one token up to <em>K</em>. The model learns to put the most useful information in the first tokens, so one trained model can run with <em>m</em>&nbsp;=&nbsp;1, 2 or 3 tokens per passage. An orthogonality term keeps the tokens from collapsing into copies of one another.</p>
+
+<h3>FLASH-Lite: Passages Encoded Offline</h3>
+<figure class="narrow"><a href="media/lite.jpg"><img src="media/lite.jpg" loading="lazy" alt="FLASH-Lite: passages are encoded offline, then fused with the online query encoding through a few self-attention layers before compression and scoring."></a><figcaption>FLASH-Lite encodes passages once, offline, and fuses them with the query through a few light self-attention layers.</figcaption></figure>
+<p>FLASH-Lite encodes passages without the query, so their representations are computed once and cached. At query time only the query is encoded, and a few self-attention layers restore the interaction between query and passage. FLASH-Lite is trained with distillation from FLASH on both the ranking scores and the semantic tokens.</p>
+
+<h2 id="results">Results</h2>
+<p>All models below except PE-Rank use the same T5-base backbone (220M parameters). Scores are nDCG@10 averaged over TREC DL19, DL20 and eight BEIR datasets, and FLASH results are means over five seeds.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Overall nDCG@10 (%)</th></tr></thead>
+<tbody>
+<tr><td>PE-Rank</td><td>61.73</td></tr>
+<tr><td>MonoT5</td><td>62.53</td></tr>
+<tr><td>ListT5</td><td>63.27</td></tr>
+<tr><td>RankT5</td><td>63.47</td></tr>
+<tr><td>MVP</td><td>63.76</td></tr>
+<tr class="ours"><td>FLASH-Lite, 3 tokens</td><td>63.47</td></tr>
+<tr class="ours"><td>FLASH, 2 tokens</td><td>64.42</td></tr>
+<tr class="ours"><td>FLASH, 3 tokens</td><td>64.78</td></tr>
+</tbody></table></div>
+<figure class="narrow"><a href="media/tradeoff.jpg"><img src="media/tradeoff.jpg" loading="lazy" alt="Scatter plot of average nDCG@10 against FLOPs. FLASH is highest in nDCG; FLASH-Lite is far to the left with much lower FLOPs."></a><figcaption>Ranking quality against online compute. FLASH-Lite needs about 10<sup>5</sup>&times; fewer online FLOPs than MVP.</figcaption></figure>
+<p>FLASH with three tokens improves on MVP by about one point of nDCG@10 at about the same latency (0.344 against 0.360 seconds per query). FLASH-Lite matches RankT5 in ranking quality and takes 0.032 seconds per query, since its passage encodings are computed offline.</p>
+<p>The <a href="https://aclanthology.org/2026.aacl-long.217/">paper</a> has the per-dataset results, the ablations of each component and the distillation study.</p>
+
+  <h2 id="citation">Citation</h2>
+  <pre class="bibtex"><code>@inproceedings{prabhune-etal-2026-fast,
+  title     = {Fast Listwise Passage Reranking via Semantic Tokens},
+  author    = {Prabhune, Omkar and Wang, Xijun and Bi, Nan and Wang, Haiyan and Alizadeh, Shima and Jain, Anoop and Lou, Yu and Liang, Junbang},
+  booktitle = {Proceedings of the 15th International Joint Conference on Natural Language Processing and the 5th Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  month     = nov,
+  year      = {2026},
+  address   = {Hengqin, China},
+  publisher = {Association for Computational Linguistics},
+  url       = {https://aclanthology.org/2026.aacl-long.217/},
+  doi       = {10.18653/2026.aacl-long.217},
+  pages     = {4897--4910}
+}</code></pre>
+
+  <p class="pp-back"><a href="../../index.html#research">&larr; All projects</a></p>
+</main>
+
+<footer class="wrap">
+  <p>&copy; 2026 Omkar Prabhune &middot; <a href="mailto:oprabhun@purdue.edu">oprabhun@purdue.edu</a></p>
+</footer>
+
+</body>
+</html>

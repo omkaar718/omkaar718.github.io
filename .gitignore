@@ -1,0 +1,3 @@
+.DS_Store
+# original photos (contain GPS location); the site uses cleaned copies in beyond/photos/
+assets/beyond_research_photos/

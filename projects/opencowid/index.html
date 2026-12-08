@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCowID | Omkar Prabhune</title>
+<meta name="description" content="OpenCowID identifies dairy cows never seen in training, using only synthetic coat patterns as training data.">
+<meta name="author" content="Omkar Prabhune">
+<meta property="og:type" content="article">
+<meta property="og:title" content="OpenCowID: Zero-Shot Visual Identification of Dairy Cows">
+<meta property="og:description" content="OpenCowID identifies dairy cows never seen in training, using only synthetic coat patterns as training data.">
+<meta property="og:image" content="media/synthesis.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23296088'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23fff'%3EOP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../style.css">
+<script>document.documentElement.classList.add('js-anim');setTimeout(function(){if(!window.__siteReady)document.documentElement.classList.remove('js-anim')},3000)</script>
+<script src="../../main.js" defer></script>
+</head>
+<body class="project-page">
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../../index.html">Omkar Prabhune</a>
+    <nav aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#citation">Citation</a>
+      <a class="nav-cv" href="../../index.html#research">All projects</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <header class="pp-head">
+    <h1>OpenCowID: Zero-Shot Visual Identification of Dairy Cows</h1>
+    <p class="pp-authors"><a href="../../index.html">Omkar Prabhune</a> and <a href="https://engineering.purdue.edu/neis/">Younghyun Kim</a></p>
+    <p class="pp-affil">Purdue University</p>
+    <p class="pp-venue">WACV 2026 <span class="badge award">Best Paper Award Finalist</span> <span class="badge">Oral</span></p>
+    <p class="pp-buttons"><a class="primary" href="https://openaccess.thecvf.com/content/WACV2026/html/Prabhune_OpenCowID_Zero-Shot_Visual_Identification_of_Dairy_Cows_WACV_2026_paper.html">Paper</a><a class="primary" href="https://openaccess.thecvf.com/content/WACV2026/papers/Prabhune_OpenCowID_Zero-Shot_Visual_Identification_of_Dairy_Cows_WACV_2026_paper.pdf">PDF</a><a class="primary" href="https://github.com/neis-lab/OpenCowID">Code</a><a href="#citation">BibTeX</a></p>
+  </header>
+
+  <figure class="hero"><a href="media/synthesis.jpg"><img src="media/synthesis.jpg" loading="lazy" alt="Four steps of coat synthesis: Gaussian noise, spatial smoothing, binary thresholding, and photorealistic postprocessing."></a><figcaption>A random seed becomes a cow: each seed yields a distinct, reproducible coat pattern that stands for one identity.</figcaption></figure>
+
+<h2 id="overview">Overview</h2>
+<p>Precision dairy farming starts with knowing which cow is which. A camera can identify a Holstein cow by its black-and-white coat pattern, without ear tags or RFID readers. In practice this is hard to deploy, because a herd changes all the time and a model trained on a fixed set of cows cannot recognize a new one.</p>
+<p>OpenCowID identifies cows that it has never seen in training. It is trained only on synthetic coat patterns and uses no real labeled images. On three real-world benchmarks it improves zero-shot identification accuracy over the previous method by 3.09 to 10.56 percentage points.</p>
+
+<h2 id="problem">The Problem: Changing Herds and Scarce Labels</h2>
+<p>Most cow identification methods assume a closed set, in which every cow at test time was present during training. On a commercial farm, animals are added and culled routinely, so a closed-set model has to be retrained again and again. Zero-shot identification avoids the retraining, but learning features that generalize to unseen cows takes many identities with many images each. No such dataset exists, and annotating one by hand is costly.</p>
+
+<h2 id="how-it-works">How It Works</h2>
+<figure class="narrow"><a href="media/overview.jpg"><img src="media/overview.jpg" loading="lazy" alt="OpenCowID pipeline: stochastic cow coat synthesis, centroid-guided feature learning, and zero-shot inference with k-nearest neighbours."></a><figcaption>The three steps of OpenCowID.</figcaption></figure>
+<p><strong>Stochastic cow coat synthesis.</strong> A coat pattern starts as random Gaussian noise. Smoothing turns the noise into blobs, a threshold makes them black and white, and light postprocessing adds the color and texture of fur. Two parameters control the size of the blobs and the share of black, and the random seed determines the identity. The pipeline needs no labels, prompts or real images, and it is far lighter than a generative model.</p>
+<figure><a href="media/samples.jpg"><img src="media/samples.jpg" loading="lazy" alt="Sample images: real cows from OpenCows2020, synthetic coats from our pipeline, and images from Stable Diffusion."></a><figcaption>(a) Real images from OpenCows2020. (b) Coats from our synthesis pipeline. (c) Images from Stable Diffusion.</figcaption></figure>
+<p><strong>Virtual centroid optimization.</strong> Before the encoder is trained, each identity gets a target position on the unit hypersphere. These virtual centroids are optimized to lie as far from one another as possible and are then frozen.</p>
+<p><strong>Multi-objective encoder training.</strong> The encoder learns to pull each image toward the centroid of its identity, to keep it away from the other centroids, and to keep images of the same identity close together. This shapes the embedding space directly and needs no hard-sample mining, on which triplet and contrastive losses depend.</p>
+<figure><a href="media/learning.jpg"><img src="media/learning.jpg" loading="lazy" alt="Embedding space before training, after virtual centroid optimization, and after encoder training, where each identity forms a compact, well-separated cluster."></a><figcaption>Centroid-guided feature learning: centroids are spread over the hypersphere, then embeddings are trained to gather around them.</figcaption></figure>
+<p><strong>Zero-shot inference.</strong> To identify a cow, the encoder embeds the query image and a nearest-neighbor search matches it against a gallery of reference images. Adding a new cow means adding its images to the gallery. The encoder is not retrained.</p>
+
+<h2 id="results">Results</h2>
+<p>The model is trained on 300 synthetic identities with 500 images each and tested on three datasets of real cows. No image from these datasets is used for training or validation.</p>
+<p class="table-title">Zero-shot identification accuracy, %</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Dataset</th><th>Cows</th><th>MegaDescriptor</th><th>OpenCowID</th></tr></thead>
+<tbody>
+<tr><td>Cows2021</td><td>186</td><td>73.70</td><td class="ours">84.26 <span class="delta">+10.56</span></td></tr>
+<tr><td>OpenCows2020</td><td>46</td><td>94.15</td><td class="ours">97.24 <span class="delta">+3.09</span></td></tr>
+<tr><td>MultiCamCows2024</td><td>90</td><td>90.53</td><td class="ours">96.92 <span class="delta">+6.39</span></td></tr>
+</tbody></table></div>
+<div class="fig-row">
+<figure><a href="media/openset.jpg"><img src="media/openset.jpg" loading="lazy" alt="Line chart of open-set accuracy against the share of known cows. OpenCowID is above four triplet-loss baselines at most ratios."></a><figcaption>Open-set identification on OpenCows2020, trained on real images to isolate the learning framework.</figcaption></figure>
+<figure><a href="media/scalability.jpg"><img src="media/scalability.jpg" loading="lazy" alt="Line chart: accuracy on Cows2021 declines gradually from about 96% to about 85% as the number of test cows grows to 170."></a><figcaption>Accuracy on Cows2021 as the number of unseen cows in the test set grows.</figcaption></figure>
+</div>
+<p>The learning framework also helps without synthetic data. Trained on the same real images and backbone as earlier open-set methods, it improves accuracy by 3.1% on average across known-to-unknown ratios. Trained only on synthetic data, the model stays robust as the test herd grows to all 186 cows of Cows2021.</p>
+<p>The <a href="https://openaccess.thecvf.com/content/WACV2026/html/Prabhune_OpenCowID_Zero-Shot_Visual_Identification_of_Dairy_Cows_WACV_2026_paper.html">paper</a> has the ablations of the loss terms, the synthesis parameters, the backbone and the synthetic-to-real domain gap.</p>
+
+  <h2 id="citation">Citation</h2>
+  <pre class="bibtex"><code>@InProceedings{Prabhune_2026_WACV,
+  author    = {Prabhune, Omkar and Kim, Younghyun},
+  title     = {OpenCowID: Zero-Shot Visual Identification of Dairy Cows},
+  booktitle = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  year      = {2026},
+  pages     = {1491--1500}
+}</code></pre>
+
+  <p class="pp-back"><a href="../../index.html#research">&larr; All projects</a></p>
+</main>
+
+<footer class="wrap">
+  <p>&copy; 2026 Omkar Prabhune &middot; <a href="mailto:oprabhun@purdue.edu">oprabhun@purdue.edu</a></p>
+</footer>
+
+</body>
+</html>

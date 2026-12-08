@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omkar Prabhune | PhD Candidate, Purdue University</title>
+<meta name="description" content="Omkar Prabhune is a PhD candidate in Electrical and Computer Engineering at Purdue University working on efficient AI: efficient vision and language models, semantic compression, edge AI, and data-efficient learning.">
+<meta name="author" content="Omkar Prabhune">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Omkar Prabhune | PhD Candidate, Purdue University">
+<meta property="og:description" content="Research on efficient AI: efficient vision and language models, semantic compression, edge AI, and data-efficient learning.">
+<meta property="og:image" content="assets/img/omkar-prabhune.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23296088'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23fff'%3EOP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js-anim');setTimeout(function(){if(!window.__siteReady)document.documentElement.classList.remove('js-anim')},3000)</script>
+<script src="main.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <nav aria-label="Sections">
+      <a href="#top">Home</a>
+      <a href="#news">News</a>
+      <a href="#research">Research</a>
+      <a href="#publications">Publications</a>
+      <a href="#experience">Experience</a>
+      <a href="#education">Education</a>
+      <a href="#awards">Awards</a>
+      <a href="beyond/">Beyond Research</a>
+      <a class="nav-cv" href="assets/Omkar_Prabhune_CV.pdf">CV</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+
+  <!-- ============ INTRO ============ -->
+  <section class="intro">
+    <img class="portrait" src="assets/img/omkar-prabhune.jpg" width="920" height="920" alt="Portrait of Omkar Prabhune">
+    <div class="intro-text">
+      <h1>Omkar Prabhune</h1>
+      <p class="role">PhD Candidate, Electrical and Computer Engineering<br>Purdue University</p>
+      <p>
+        I'm a PhD candidate at Purdue University, advised by
+        <a href="https://engineering.purdue.edu/neis/">Prof. Younghyun Kim</a> in the Networked and
+        Embedded Intelligent Systems (NEIS) Lab. I work on <strong>Efficient AI</strong>: Reducing the
+        computation, communication, and data that AI systems need while preserving their task performance.
+        
+      </p>
+      <ul class="areas">
+        <li><strong>Computation:</strong> Token reduction in vision transformers and LLMs, including
+          foreground-only processing for human-centric dense prediction, KV-cache reuse for streaming
+          video-language models, and semantic token compression for LLM reranking.</li>
+        <li><strong>Communication:</strong> Content-aware input scaling, which sends detail only where it
+          matters when offloading vision tasks from edge devices to a server.</li>
+        <li><strong>Data:</strong> Data-efficient training and zero-shot recognition from synthetic data,
+          which removes the need for large labeled datasets.</li>
+      </ul>
+  
+      <ul class="links">
+        <li><a href="mailto:oprabhun@purdue.edu">Email</a></li>
+        <li><a href="https://scholar.google.com/citations?hl=en&amp;user=hL-Ms_IAAAAJ&amp;view_op=list_works&amp;sortby=pubdate">Google Scholar</a></li>
+        <li><a href="https://www.linkedin.com/in/omkar-prabhune/">LinkedIn</a></li>
+        <li><a href="https://github.com/omkaar718">GitHub</a></li>
+        <li><a href="assets/Omkar_Prabhune_CV.pdf">CV (PDF)</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ NEWS ============ -->
+  <section id="news">
+    <h2>News</h2>
+    <ul class="dated">
+      <li><time>Nov 2026</time><span>New preprint: <a href="https://arxiv.org/abs/2611.35568">TaRo</a>, a training-free way to speed up streaming video-language models, is on arXiv.</span></li>
+      <li><time>Nov 2026</time><span><a href="https://aclanthology.org/2026.aacl-long.217/">Fast Listwise Passage Reranking via Semantic Tokens</a>, from my Amazon internship, is published at IJCNLP-AACL 2026.</span></li>
+      <li><time>Mar 2026</time><span><a href="https://openaccess.thecvf.com/content/WACV2026/html/Prabhune_OpenCowID_Zero-Shot_Visual_Identification_of_Dairy_Cows_WACV_2026_paper.html">OpenCowID</a> was an oral presentation and a Best Paper Award finalist at WACV 2026.</span></li>
+      <li><time>Sep 2025</time><span>Started as an Applied Scientist Intern at Amazon in Palo Alto, CA.</span></li>
+      <li><time>Jun 2025</time><span>MooBot presented at the CV4Animals workshop at CVPR 2025.</span></li>
+      <li><time>Dec 2024</time><span><a href="https://engineering.purdue.edu/neis/research/projects/mmcows/">MmCows</a> selected as a Spotlight paper at NeurIPS 2024.</span></li>
+    </ul>
+  </section>
+
+  <!-- ============ RESEARCH ============ -->
+  <section id="research">
+    <h2>Research</h2>
+    <p class="section-lead">Selected projects</p>
+
+    <article class="project">
+      <a class="figure" href="projects/taro/"><img src="assets/img/taro.jpg" width="1100" height="1205" loading="lazy" alt="TaRo concept: instead of searching the full KV cache every frame, TaRo reuses a bank of candidates across frames and rescores them with the current query."></a>
+      <div>
+        <h3><a href="projects/taro/">TaRo: Temporal Reuse of Top-Ranked KV Cache Entries for Efficient Streaming Video-Language Models</a></h3>
+        <p class="authors">Soomin Lee, <strong>Omkar Prabhune</strong>, Arghadip Das, Vijay Raghunathan, Younghyun Kim</p>
+        <p class="venue">arXiv preprint, 2026</p>
+        <p class="summary">Streaming video-language models spend growing time searching their KV history as frames accumulate. TaRo reuses candidate banks across frames and rescores them with the current query, giving 1.37&times; to 3.58&times; faster LLM prefill than ReKV without any training.</p>
+        <p class="paper-links"><a href="projects/taro/">Project page</a><a href="https://arxiv.org/abs/2611.35568">arXiv</a></p>
+      </div>
+    </article>
+
+    <article class="project">
+      <a class="figure" href="projects/flash/"><img src="assets/img/flash.jpg" width="1100" height="664" loading="lazy" alt="FLASH overview: each query-passage pair is compressed into a few semantic tokens, and a listwise decoder scores all passages in a single step."></a>
+      <div>
+        <h3><a href="projects/flash/">Fast Listwise Passage Reranking via Semantic Tokens</a></h3>
+        <p class="authors"><strong>Omkar Prabhune</strong>, Xijun Wang, Nan Bi, Haiyan Wang, Shima Alizadeh, Anoop Jain, Yu Lou, Junbang Liang</p>
+        <p class="venue">IJCNLP-AACL 2026 <span class="badge">Oral</span></p>
+        <p class="summary">FLASH compresses each query&ndash;passage pair into a few query-aware semantic tokens and scores all candidates jointly in one decoder step. A single model supports several token budgets, and the FLASH-Lite variant encodes passages offline for low-cost online inference.</p>
+        <p class="paper-links"><a href="projects/flash/">Project page</a><a href="https://aclanthology.org/2026.aacl-long.217/">Paper</a><a href="https://aclanthology.org/2026.aacl-long.217.pdf">PDF</a></p>
+      </div>
+    </article>
+
+    <article class="project">
+      <a class="figure" href="projects/opencowid/"><img src="assets/img/opencowid.jpg" width="1100" height="1057" loading="lazy" alt="OpenCowID pipeline: stochastic cow coat synthesis, centroid-guided feature learning, then zero-shot identification with k-nearest neighbours."></a>
+      <div>
+        <h3><a href="projects/opencowid/">OpenCowID: Zero-Shot Visual Identification of Dairy Cows</a></h3>
+        <p class="authors"><strong>Omkar Prabhune</strong>, Younghyun Kim</p>
+        <p class="venue">WACV 2026 <span class="badge award">Best Paper Award Finalist</span> <span class="badge">Oral</span></p>
+        <p class="summary">Identifies cows never seen in training. A stochastic coat-synthesis pipeline generates large-scale training images, and centroid-guided feature learning shapes the embedding space, reaching state-of-the-art zero-shot and open-set identification without any real labeled training data.</p>
+        <p class="paper-links"><a href="projects/opencowid/">Project page</a><a href="https://openaccess.thecvf.com/content/WACV2026/html/Prabhune_OpenCowID_Zero-Shot_Visual_Identification_of_Dairy_Cows_WACV_2026_paper.html">Paper</a><a href="https://openaccess.thecvf.com/content/WACV2026/papers/Prabhune_OpenCowID_Zero-Shot_Visual_Identification_of_Dairy_Cows_WACV_2026_paper.pdf">PDF</a><a href="https://github.com/neis-lab/OpenCowID">Code</a></p>
+      </div>
+    </article>
+
+    <article class="project">
+      <a class="figure" href="https://engineering.purdue.edu/neis/research/projects/mmcows/"><img src="assets/img/mmcows.jpg" width="1100" height="393" loading="lazy" alt="MmCows sensing setup: wearable and implantable sensors on a dairy cow, stationary cameras and climate sensors, and farm records."></a>
+      <div>
+        <h3><a href="https://engineering.purdue.edu/neis/research/projects/mmcows/">MmCows: A Multimodal Dataset for Dairy Cattle Monitoring</a></h3>
+        <p class="authors">Hien Vu, <strong>Omkar Prabhune</strong>, Unmesh Raskar, Dimuth Panditharatne, Hanwook Chung, Christopher Choi, Younghyun Kim</p>
+        <p class="venue">NeurIPS 2024, Datasets and Benchmarks Track <span class="badge">Spotlight</span></p>
+        <p class="summary">Two weeks of synchronized data from wearable and implantable sensors on dairy cows plus 4.8 million frames from four cameras, with one day annotated with cow IDs, 3D locations, and behavior labels.</p>
+        <p class="paper-links"><a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/6d8f3f71b22f9d2e9320d7bdb73acea7-Abstract-Datasets_and_Benchmarks_Track.html">Paper</a><a href="https://engineering.purdue.edu/neis/research/projects/mmcows/">Project page</a><a href="https://github.com/neis-lab/mmcows">Code</a><a href="https://huggingface.co/datasets/neis-lab/mmcows">Dataset</a></p>
+      </div>
+    </article>
+
+    <article class="project">
+      <a class="figure" href="projects/offloading/"><img src="assets/img/offloading.jpg" width="1100" height="899" loading="lazy" alt="Four ways to run a vision model on an XR device: on-device, full offloading, split computing, and the proposed content-aware compression before offloading."></a>
+      <div>
+        <h3><a href="projects/offloading/">Content-aware Input Scaling and Deep Learning Computation Offloading for Low-Latency Embedded Vision</a></h3>
+        <p class="authors"><strong>Omkar Prabhune</strong>, Tianen Chen, Younghyun Kim</p>
+        <p class="venue">CVPR 2024 Embedded Vision Workshop</p>
+        <p class="summary">An edge device uses a lightweight model to keep task-relevant regions at high resolution and downscale the rest before sending frames to a server, with online control that adapts to network conditions. Evaluated on face identification, keypoint detection, and instance segmentation.</p>
+        <p class="paper-links"><a href="projects/offloading/">Project page</a><a href="https://openaccess.thecvf.com/content/CVPR2024W/EVW/html/Prabhune_Content-aware_Input_Scaling_and_Deep_Learning_Computation_Offloading_for_Low-Latency_CVPRW_2024_paper.html">Paper</a><a href="https://openaccess.thecvf.com/content/CVPR2024W/EVW/papers/Prabhune_Content-aware_Input_Scaling_and_Deep_Learning_Computation_Offloading_for_Low-Latency_CVPRW_2024_paper.pdf">PDF</a></p>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ PUBLICATIONS ============ -->
+  <section id="publications">
+    <h2>Publications</h2>
+    <p class="section-lead">Full list, newest first. Also on <a href="https://scholar.google.com/citations?hl=en&amp;user=hL-Ms_IAAAAJ&amp;view_op=list_works&amp;sortby=pubdate">Google Scholar</a>.</p>
+    <ol class="pubs">
+      <li>
+        <span class="pub-title">FITR: Foreground-Informed Token Reduction for Efficient Human-Centric Dense Prediction</span>
+        <span class="authors"><strong>Omkar Prabhune</strong>, Xiaoqian Wang, Youngki Lee, Younghyun Kim</span>
+        <span class="venue">Under review, 2026</span>
+      </li>
+      <li>
+        <span class="pub-title">TaRo: Temporal Reuse of Top-Ranked KV Cache Entries for Efficient Streaming Video-Language Models</span>
+        <span class="authors">Soomin Lee, <strong>Omkar Prabhune</strong>, Arghadip Das, Vijay Raghunathan, Younghyun Kim</span>
+        <span class="venue">arXiv preprint arXiv:2611.35568, 2026</span>
+        <span class="paper-links"><a href="projects/taro/">Project page</a><a href="https://arxiv.org/abs/2611.35568">arXiv</a></span>
+      </li>
+      <li>
+        <span class="pub-title">Fast Listwise Passage Reranking via Semantic Tokens</span>
+        <span class="authors"><strong>Omkar Prabhune</strong>, Xijun Wang, Nan Bi, Haiyan Wang, Shima Alizadeh, Anoop Jain, Yu Lou, Junbang Liang</span>
+        <span class="venue">International Joint Conference on Natural Language Processing and Asia-Pacific Chapter of the Association for Computational Linguistics (IJCNLP-AACL), 2026. <em>Oral presentation.</em></span>
+        <span class="paper-links"><a href="projects/flash/">Project page</a><a href="https://aclanthology.org/2026.aacl-long.217/">Paper</a><a href="https://aclanthology.org/2026.aacl-long.217.pdf">PDF</a></span>
+      </li>
+      <li>
+        <span class="pub-title">OpenCowID: Zero-Shot Visual Identification of Dairy Cows</span>
+        <span class="authors"><strong>Omkar Prabhune</strong>, Younghyun Kim</span>
+        <span class="venue">IEEE/CVF Winter Conference on Applications of Computer Vision (WACV), 2026. <em>Oral presentation, Best Paper Award finalist.</em></span>
+        <span class="paper-links"><a href="projects/opencowid/">Project page</a><a href="https://openaccess.thecvf.com/content/WACV2026/html/Prabhune_OpenCowID_Zero-Shot_Visual_Identification_of_Dairy_Cows_WACV_2026_paper.html">Paper</a><a href="https://openaccess.thecvf.com/content/WACV2026/papers/Prabhune_OpenCowID_Zero-Shot_Visual_Identification_of_Dairy_Cows_WACV_2026_paper.pdf">PDF</a><a href="https://github.com/neis-lab/OpenCowID">Code</a></span>
+      </li>
+      <li>
+        <span class="pub-title">MooBot: RAG-based Video Querying System for Dairy Cattle Behavior and Health Insights</span>
+        <span class="authors">Unmesh Raskar, <strong>Omkar Prabhune</strong>, Hien Vu, Younghyun Kim</span>
+        <span class="venue">Computer Vision for Animal Behavior Tracking and Modeling (CV4Animals) Workshop at CVPR, 2025</span>
+        <span class="paper-links"><a href="https://engineering.purdue.edu/neis/publications/pdf/raskar25moobot.pdf">PDF</a></span>
+      </li>
+      <li>
+        <span class="pub-title">MmCows: A Multimodal Dataset for Dairy Cattle Monitoring</span>
+        <span class="authors">Hien Vu, <strong>Omkar Prabhune</strong>, Unmesh Raskar, Dimuth Panditharatne, Hanwook Chung, Christopher Choi, Younghyun Kim</span>
+        <span class="venue">Conference on Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track, 2024. <em>Spotlight.</em></span>
+        <span class="paper-links"><a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/6d8f3f71b22f9d2e9320d7bdb73acea7-Abstract-Datasets_and_Benchmarks_Track.html">Paper</a><a href="https://engineering.purdue.edu/neis/research/projects/mmcows/">Project page</a><a href="https://github.com/neis-lab/mmcows">Code</a><a href="https://huggingface.co/datasets/neis-lab/mmcows">Dataset</a></span>
+      </li>
+      <li>
+        <span class="pub-title">Content-aware Input Scaling and Deep Learning Computation Offloading for Low-Latency Embedded Vision</span>
+        <span class="authors"><strong>Omkar Prabhune</strong>, Tianen Chen, Younghyun Kim</span>
+        <span class="venue">Embedded Vision Workshop at CVPR, 2024</span>
+        <span class="paper-links"><a href="projects/offloading/">Project page</a><a href="https://openaccess.thecvf.com/content/CVPR2024W/EVW/html/Prabhune_Content-aware_Input_Scaling_and_Deep_Learning_Computation_Offloading_for_Low-Latency_CVPRW_2024_paper.html">Paper</a><a href="https://openaccess.thecvf.com/content/CVPR2024W/EVW/papers/Prabhune_Content-aware_Input_Scaling_and_Deep_Learning_Computation_Offloading_for_Low-Latency_CVPRW_2024_paper.pdf">PDF</a></span>
+      </li>
+      <li>
+        <span class="pub-title">AeroKey: Using Ambient Electromagnetic Radiation for Secure and Usable Wireless Device Authentication</span>
+        <span class="authors">Kyuin Lee, Yucheng Yang, <strong>Omkar Prabhune</strong>, Aishwarya Lekshmi Chithra, Jack West, Kassem Fawaz, Neil Klingensmith, Suman Banerjee, Younghyun Kim</span>
+        <span class="venue">Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies (IMWUT), 2022</span>
+        <span class="paper-links"><a href="https://doi.org/10.1145/3517254">Paper</a></span>
+      </li>
+      <li>
+        <span class="pub-title">SpeakingEyes: Enabling Paralyzed People to Communicate</span>
+        <span class="authors"><strong>Omkar Prabhune</strong>, P. P. Rege</span>
+        <span class="venue">IEEE India Council International Conference (INDICON), 2019</span>
+        <span class="paper-links"><a href="https://ieeexplore.ieee.org/document/9029026">Paper</a></span>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ EXPERIENCE ============ -->
+  <section id="experience">
+    <h2>Experience</h2>
+    <ul class="dated wide">
+      <li><time>2025 &ndash; 2026</time><span><strong>Amazon</strong>, Applied Scientist Intern, Palo Alto, CA<br><span class="muted">Compact item representations aligned with the LLM embedding space, and efficient listwise reranking with semantic token compression. Sep&ndash;Dec 2025 and Feb&ndash;May 2026.</span></span></li>
+      <li><time>2023</time><span><strong>Dragonfruit AI</strong>, Machine Learning Intern<br><span class="muted">Workflows for model retraining, data drift detection, and out-of-distribution detection in industrial video analytics.</span></span></li>
+      <li><time>2022</time><span><strong>Adobe</strong>, Machine Learning Intern, San Jose, CA<br><span class="muted">ML models for automated bug triaging for the Adobe Sign QE team. 1st place, Adobe Intern Expo 2022.</span></span></li>
+      <li><time>2021 &ndash; 2022</time><span><strong>University of Wisconsin&ndash;Madison</strong>, Teaching Assistant<br><span class="muted">ECE 315 Introduction to Microprocessor Lab.</span></span></li>
+      <li><time>2019 &ndash; 2021</time><span><strong>Citi</strong>, Machine Learning and Software Development Engineer, Pune, India<br><span class="muted">Signature verification with contrastive learning, fraud detection, and a natural-language-to-SQL search engine.</span></span></li>
+      <li><time>2018</time><span><strong>Nanyang Technological University</strong>, Deep Learning Research Intern, Singapore</span></li>
+      <li><time>2017 &ndash; 2018</time><span><strong>Siemens Technology and Services</strong>, Machine Learning Intern, Pune, India</span></li>
+    </ul>
+
+    <h2 id="education">Education</h2>
+    <ul class="dated wide">
+      <li><time>2024 &ndash; 2027</time><span><strong>Purdue University</strong><br><span class="muted">PhD, Electrical and Computer Engineering (expected May 2027)</span></span></li>
+      <li><time>2023</time><span><strong>University of Wisconsin&ndash;Madison</strong><br><span class="muted">MS, Electrical and Computer Engineering</span></span></li>
+      <li><time>2019</time><span><strong>College of Engineering, Pune</strong><br><span class="muted">BTech, Electronics and Telecommunication, with a minor in Computer Engineering</span></span></li>
+    </ul>
+  </section>
+
+  <!-- ============ AWARDS ============ -->
+  <section id="awards">
+    <h2>Awards and Grants</h2>
+    <ul class="dated wide">
+      <li><time>2026</time><span>Best Paper Award Finalist, WACV 2026 (OpenCowID)</span></li>
+      <li><time>2024</time><span>Spotlight paper, NeurIPS 2024 (MmCows)</span></li>
+      <li><time>2022</time><span>1st Place, Adobe Intern Expo</span></li>
+      <li><time>2022</time><span>Research grant, USDA National Institute of Food and Agriculture, North Central Region SARE program</span></li>
+      <li><time>2021</time><span>Young Fellow, Design Automation Conference</span></li>
+      <li><time>2019</time><span>National Winner, Smart India Hackathon (team leader)</span></li>
+      <li><time>2019</time><span>Best Outgoing Student Award and Best Student Project Award, College of Engineering, Pune</span></li>
+    </ul>
+
+
+    <h2 id="service">Service</h2>
+    <p>Reviewer for CVPR 2024, ICCV 2025, NeurIPS 2025, ICML 2026, WACV 2026, and CVPR 2027.</p>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p>&copy; 2026 Omkar Prabhune &middot; <a href="mailto:oprabhun@purdue.edu">oprabhun@purdue.edu</a> &middot; Last updated December 2026</p>
+</footer>
+
+</body>
+</html>
