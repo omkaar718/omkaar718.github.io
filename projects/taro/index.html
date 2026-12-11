@@ -12,7 +12,7 @@
 <meta property="og:image" content="media/concept.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23296088'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23fff'%3EOP%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../style.css">
-<script>document.documentElement.classList.add('js-anim');setTimeout(function(){if(!window.__siteReady)document.documentElement.classList.remove('js-anim')},3000)</script>
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}document.documentElement.classList.add('js-anim');setTimeout(function(){if(!window.__siteReady)document.documentElement.classList.remove('js-anim')},3000)</script>
 <script src="../../main.js" defer></script>
 </head>
 <body class="project-page">
@@ -25,8 +25,12 @@
       <a href="#how-it-works">How it works</a>
       <a href="#results">Results</a>
       <a href="#citation">Citation</a>
-      <a class="nav-cv" href="../../index.html#research">All projects</a>
+      <a class="nav-cv" href="../../index.html#publications">All projects</a>
     </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+    </button>
   </div>
 </header>
 
@@ -36,7 +40,7 @@
     <p class="pp-authors">Soomin Lee, <a href="../../index.html">Omkar Prabhune</a>, Arghadip Das, Vijay Raghunathan, and <a href="https://engineering.purdue.edu/neis/">Younghyun Kim</a></p>
     
     <p class="pp-venue">arXiv preprint, 2026</p>
-    <p class="pp-buttons"><a class="primary" href="https://arxiv.org/abs/2611.35568">Paper</a><a class="primary" href="https://arxiv.org/pdf/2611.35568">PDF</a><a href="#citation">BibTeX</a></p>
+    <p class="pp-buttons"><a class="primary" href="https://arxiv.org/abs/2611.35568">Paper</a><a href="#citation">BibTeX</a></p>
   </header>
 
   <figure class="hero narrow"><a href="media/concept.jpg"><img src="media/concept.jpg" loading="lazy" alt="Exact top-k searches the full KV cache for every query. TaRo reuses a bank of candidates across frames and rescores it with the current query."></a><figcaption>Exact top-<em>k</em> searches the whole KV history at every frame. TaRo reuses a bank of candidates and rescores it with the current query.</figcaption></figure>
@@ -99,11 +103,11 @@
   year    = {2026}
 }</code></pre>
 
-  <p class="pp-back"><a href="../../index.html#research">&larr; All projects</a></p>
+  <p class="pp-back"><a href="../../index.html#publications">&larr; All projects</a></p>
 </main>
 
 <footer class="wrap">
-  <p>&copy; 2026 Omkar Prabhune &middot; <a href="mailto:oprabhun@purdue.edu">oprabhun@purdue.edu</a></p>
+  <p>&copy; 2026 Omkar Prabhune</p>
 </footer>
 
 </body>

@@ -7,6 +7,23 @@
 
   window.__siteReady = true;
   var root = document.documentElement;
+  /* ---------- light / dark switch (light by default, choice remembered) ---------- */
+  var toggle = document.querySelector(".theme-toggle");
+  if (toggle) {
+    var root = document.documentElement;
+    var label = function () {
+      var t = root.dataset.theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      toggle.setAttribute("aria-label", t); toggle.title = t;
+    };
+    label();
+    toggle.addEventListener("click", function () {
+      var dark = root.dataset.theme !== "dark";
+      if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
+      try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+      label();
+    });
+  }
+
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- photo gallery: open photos in a viewer ---------- */
@@ -127,7 +144,7 @@
 
   /* ---------- fade content in as it scrolls into view ---------- */
   // Keep this list in sync with the matching selector in style.css.
-  var REVEAL = "main h2, .project, .pubs > li, .dated > li, main figure:not(.hero), .table-wrap, .bibtex, .gallery > .photo, .videos > .video";
+  var REVEAL = "main h2, .project, .pubs > li, .dated > li, .bullets > li, main figure:not(.hero), .table-wrap, .bibtex, .gallery > .photo, .videos > .video";
 
   if (reduceMotion || !("IntersectionObserver" in window)) {
     root.classList.remove("js-anim");

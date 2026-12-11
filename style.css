@@ -12,16 +12,17 @@
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e131d;
-    --surface: #161d2a;
-    --text: #e7eaf0;
-    --muted: #9ba4b3;
-    --rule: #283142;
-    --accent: #8fb6d8;
-    --accent-soft: #1b2b3c;
-  }
+/* dark theme: only when the visitor turns it on with the button (saved in localStorage) */
+:root { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e131d;
+  --surface: #161d2a;
+  --text: #e7eaf0;
+  --muted: #9ba4b3;
+  --rule: #283142;
+  --accent: #8fb6d8;
+  --accent-soft: #1b2b3c;
 }
 
 * { box-sizing: border-box; }
@@ -59,7 +60,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 }
 .brand { font-family: var(--serif); font-weight: 700; font-size: 1.1rem; color: var(--text); white-space: nowrap; }
 .brand:hover { text-decoration: none; color: var(--accent); }
-nav { display: flex; gap: 1.25rem; font-size: 0.92rem; overflow-x: auto; scrollbar-width: none; }
+nav { display: flex; gap: 1.25rem; min-width: 0; font-size: 0.92rem; overflow-x: auto; scrollbar-width: none; }
 nav::-webkit-scrollbar { display: none; }
 nav a { color: var(--muted); white-space: nowrap; padding: 0.9rem 0; }
 nav a:hover { color: var(--accent); text-decoration: none; }
@@ -86,12 +87,19 @@ h3 { font-size: 1.14rem; margin: 0 0 0.3rem; }
 .role { color: var(--muted); margin: 0 0 1.1rem; }
 .intro-text p { margin: 0 0 0.9rem; }
 /* intro text: smaller, bio matches the research summaries */
-.intro h1 { font-size: 2.05rem; }
+.intro h1 { font-size: 1.75rem; color: var(--accent); }
 .intro .role { font-size: 0.97rem; }
 .intro-text p:not(.role) { font-size: 0.97rem; }
-.areas { margin: 0 0 0.9rem; padding-left: 1.1rem; font-size: 0.97rem; }
-.areas li { margin: 0 0 0.35rem; padding-left: 0.2rem; }
-.areas li::marker { color: var(--accent); }
+.areas {
+  margin: 0 0 0.9rem; padding: 0.75rem 0.95rem; border-left: 3px solid var(--accent);
+  background: var(--accent-soft); border-radius: 0 8px 8px 0;
+}
+.intro-text .areas p { font-size: 0.9rem; margin: 0 0 0.35rem; line-height: 1.55; }
+.intro-text .areas p:last-child { margin-bottom: 0; }
+.intro-text .areas .areas-title {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 0.4rem;
+}
 .intro .links a { font-size: 0.86rem; padding: 0.25rem 0.75rem; }
 #news .dated { font-size: 0.97rem; }
 .links { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 1.3rem 0 0; }
@@ -107,7 +115,10 @@ h3 { font-size: 1.14rem; margin: 0 0 0.3rem; }
 /* ---------- dated lists (news, experience, awards) ---------- */
 .dated { list-style: none; padding: 0; margin: 0; }
 .dated li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; padding: 0.4rem 0; }
-.dated.wide li { grid-template-columns: 7.5rem 1fr; padding: 0.5rem 0; }
+.dated.wide li { grid-template-columns: 9.5rem 1fr; padding: 0.5rem 0; }
+.bullets { margin: 0; padding-left: 1.2rem; font-size: 0.97rem; }
+.bullets li { padding: 0.25rem 0 0.25rem 0.2rem; }
+.bullets li::marker { color: var(--accent-2); }
 .dated time { color: var(--muted); font-size: 0.92rem; font-variant-numeric: tabular-nums; padding-top: 0.1rem; white-space: nowrap; }
 
 /* ---------- research projects ---------- */
@@ -156,7 +167,7 @@ footer p { margin: 0; }
 @media (max-width: 44rem) {
   body { font-size: 1rem; }
   h1 { font-size: 2rem; }
-  .intro h1 { font-size: 1.75rem; }
+  .intro h1 { font-size: 1.55rem; }
   .intro { grid-template-columns: 1fr; gap: 1.25rem; padding-top: 2rem; }
   .portrait { width: 9.5rem; }
   .project { grid-template-columns: 1fr; gap: 0.9rem; }
@@ -214,8 +225,6 @@ tr.ours td:not([rowspan]), td.ours { font-weight: 600; background: var(--accent-
 .pp-back { margin-top: 2.5rem; font-weight: 500; }
 
 /* project titles on the home page link to their project pages */
-.project h3 a { color: var(--text); }
-.project h3 a:hover { color: var(--accent); text-decoration: none; }
 
 @media (max-width: 44rem) {
   .pp-head { padding-top: 2rem; text-align: left; }
@@ -242,20 +251,18 @@ tr.ours td:not([rowspan]), td.ours { font-weight: 600; background: var(--accent-
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 14px -8px rgba(16, 24, 40, 0.12);
   --shadow: 0 2px 4px rgba(16, 24, 40, 0.04), 0 16px 34px -16px rgba(16, 24, 40, 0.24);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --accent-2: #a9b9d6;
-    --award: #d9c39b;
-    --award-soft: #2e2719;
-    --grad: linear-gradient(90deg, #6f9fc6, #7d93bb 38%, #9496c2 68%, #b49fb5);
-    --grad-diag: linear-gradient(135deg, #6f9fc6, #7d93bb 38%, #9496c2 68%, #b49fb5);
-    --glow-a: rgba(111, 159, 198, 0.10);
-    --glow-b: rgba(180, 159, 181, 0.06);
-    --glow-c: rgba(207, 184, 145, 0.05);
-    --dots: rgba(143, 182, 216, 0.05);
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px -8px rgba(0, 0, 0, 0.5);
-    --shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 34px -16px rgba(0, 0, 0, 0.7);
-  }
+:root[data-theme="dark"] {
+  --accent-2: #a9b9d6;
+  --award: #d9c39b;
+  --award-soft: #2e2719;
+  --grad: linear-gradient(90deg, #6f9fc6, #7d93bb 38%, #9496c2 68%, #b49fb5);
+  --grad-diag: linear-gradient(135deg, #6f9fc6, #7d93bb 38%, #9496c2 68%, #b49fb5);
+  --glow-a: rgba(111, 159, 198, 0.10);
+  --glow-b: rgba(180, 159, 181, 0.06);
+  --glow-c: rgba(207, 184, 145, 0.05);
+  --dots: rgba(143, 182, 216, 0.05);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px -8px rgba(0, 0, 0, 0.5);
+  --shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 34px -16px rgba(0, 0, 0, 0.7);
 }
 
 /* soft color glows and a faint dot grid behind the page */
@@ -329,6 +336,15 @@ h2::after {
   transform: translateY(-3px); box-shadow: var(--shadow);
   border-color: color-mix(in srgb, var(--accent) 35%, var(--rule));
 }
+/* the whole card opens the project page: the title link is stretched over the card,
+   and the other links (figure, paper links) sit above it so they still work */
+.project { position: relative; }
+.project h3 a { color: var(--accent); }
+.project h3 a::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 0; }
+.project:hover h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.project h3 a:focus-visible { outline: none; }
+.project:has(h3 a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.project .figure, .project .paper-links a, .project .authors a, .project .venue a { position: relative; z-index: 1; }
 .project .figure img { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .project:hover .figure img { transform: scale(1.04); }
 .paper-links a::before { display: inline-block; transition: transform 0.2s ease, opacity 0.2s ease; }
@@ -364,10 +380,10 @@ figure a:hover { box-shadow: var(--shadow); border-color: color-mix(in srgb, var
   figure.hero { animation-delay: 0.3s; }
 
   /* Fade-in on scroll. main.js adds .in; keep this list in sync with main.js. */
-  main h2, .dated > li, main figure:not(.hero), .table-wrap, .bibtex, .gallery > .photo, .videos > .video {
+  main h2, .dated > li, .bullets > li, main figure:not(.hero), .table-wrap, .bibtex, .gallery > .photo, .videos > .video {
     transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .js-anim :is(main h2, .project, .pubs > li, .dated > li, main figure:not(.hero), .table-wrap, .bibtex, .gallery > .photo, .videos > .video):not(.in) {
+  .js-anim :is(main h2, .project, .pubs > li, .dated > li, .bullets > li, main figure:not(.hero), .table-wrap, .bibtex, .gallery > .photo, .videos > .video):not(.in) {
     opacity: 0; transform: translateY(16px);
   }
   .js-anim main h2:not(.in)::after { transform: scaleX(0); }
@@ -440,3 +456,52 @@ figure a:hover { box-shadow: var(--shadow); border-color: color-mix(in srgb, var
 .videos.shorts { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
 .video.short .yt, .video.short .yt-frame { aspect-ratio: 9 / 16; }
 .more-link { margin: 1.25rem 0 0; font-weight: 600; }
+
+/* light / dark switch in the top bar */
+.topbar-inner > nav:first-child { margin-right: auto; }
+.brand + nav { margin-left: auto; }
+.theme-toggle {
+  flex-shrink: 0; display: inline-grid; place-items: center; width: 2rem; height: 2rem; padding: 0;
+  margin-left: 0.25rem; border: 1px solid var(--rule); border-radius: 999px;
+  background: var(--surface); color: var(--muted); cursor: pointer;
+  transition: color 0.25s, border-color 0.25s, transform 0.25s;
+}
+.theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-toggle svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .icon-sun, [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+
+/* ---------- more of the blue -> mauve gradient ---------- */
+:root { --grad-v: linear-gradient(180deg, #296088, #5475a0 38%, #7275a2 68%, #978398); }
+:root[data-theme="dark"] { --grad-v: linear-gradient(180deg, #6f9fc6, #7d93bb 38%, #9496c2 68%, #b49fb5); }
+
+/* Beyond Research title */
+.beyond-page .pp-head h1 {
+  width: fit-content; background: var(--grad); color: transparent;
+  -webkit-background-clip: text; background-clip: text;
+}
+.beyond-page .pp-head h1 { margin-left: auto; margin-right: auto; }
+
+/* research areas box: gradient bar on the left */
+.areas { position: relative; border-left: 0; padding-left: 1.15rem; }
+.areas::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--grad-v);
+}
+
+/* link buttons and the mode button fill with the gradient on hover */
+.links a:hover, .theme-toggle:hover {
+  background: var(--grad); border-color: transparent; color: #fff;
+}
+
+/* project cards: a gradient line slides across the top on hover */
+.project { overflow: hidden; }
+.project::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--grad);
+  transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.project:hover::after, .project:has(h3 a:focus-visible)::after { transform: scaleX(1); }
+
+/* footer: thin gradient rule */
+footer { border-top: 1px solid transparent; border-image: var(--grad) 1; }
+[data-theme="dark"] .links a:hover, [data-theme="dark"] .theme-toggle:hover { color: var(--bg); }
