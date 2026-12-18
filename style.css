@@ -530,5 +530,10 @@ footer { border-top: 1px solid transparent; border-image: var(--grad) 1; }
   .intro-side .portrait { flex-shrink: 0; }
 }
 
-/* desktop: photo sized so the link list ends level with the Research Areas box */
-@media (min-width: 44.01rem) { .intro-side .portrait { width: 11.4rem; } }
+/* desktop: photo column size and link spacing */
+@media (min-width: 44.01rem) {
+  .intro { grid-template-columns: 13.5rem 1fr; }
+  .intro-side { gap: 1.3rem; }
+  .intro-side .portrait { width: 12.5rem; }
+  .contact { gap: 0.5rem; font-size: 0.93rem; }
+}
