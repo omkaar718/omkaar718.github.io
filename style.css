@@ -461,16 +461,26 @@ figure a:hover { box-shadow: var(--shadow); border-color: color-mix(in srgb, var
 .topbar-inner > nav:first-child { margin-right: auto; }
 .brand + nav { margin-left: auto; }
 .theme-toggle {
-  flex-shrink: 0; display: inline-grid; place-items: center; width: 2rem; height: 2rem; padding: 0;
-  margin-left: 0.25rem; border: 1px solid var(--rule); border-radius: 999px;
-  background: var(--surface); color: var(--muted); cursor: pointer;
-  transition: color 0.25s, border-color 0.25s, transform 0.25s;
+  position: relative; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: space-between;
+  width: 3.9rem; height: 2rem; padding: 0 0.42rem; margin-left: 0.5rem;
+  border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer;
+  transition: border-color 0.25s;
 }
-.theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.theme-toggle:hover { border-color: var(--accent); }
 .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.theme-toggle svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.theme-toggle .icon-sun, [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
-[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+.tt-knob {
+  position: absolute; top: 2px; left: 2px; width: calc(2rem - 6px); height: calc(2rem - 6px);
+  border-radius: 50%; background: var(--grad-diag); box-shadow: var(--shadow-sm);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-theme="dark"] .tt-knob { transform: translateX(calc(3.9rem - 2rem)); }
+.theme-toggle svg {
+  position: relative; width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: color 0.25s;
+}
+.theme-toggle .icon-sun { color: #fff; }
+[data-theme="dark"] .theme-toggle .icon-sun { color: var(--muted); }
+[data-theme="dark"] .theme-toggle .icon-moon { color: var(--bg); }
 
 /* ---------- more of the blue -> mauve gradient ---------- */
 :root { --grad-v: linear-gradient(180deg, #296088, #5475a0 38%, #7275a2 68%, #978398); }
@@ -490,7 +500,7 @@ figure a:hover { box-shadow: var(--shadow); border-color: color-mix(in srgb, var
 }
 
 /* link buttons and the mode button fill with the gradient on hover */
-.links a:hover, .theme-toggle:hover {
+.links a:hover {
   background: var(--grad); border-color: transparent; color: #fff;
 }
 
@@ -504,4 +514,21 @@ figure a:hover { box-shadow: var(--shadow); border-color: color-mix(in srgb, var
 
 /* footer: thin gradient rule */
 footer { border-top: 1px solid transparent; border-image: var(--grad) 1; }
-[data-theme="dark"] .links a:hover, [data-theme="dark"] .theme-toggle:hover { color: var(--bg); }
+[data-theme="dark"] .links a:hover { color: var(--bg); }
+
+/* ---------- photo column: portrait, then a short list of icon + label links ---------- */
+.intro-side { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; min-width: 0; }
+.contact { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; }
+.contact a { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--muted); padding: 0.1rem 0; transition: color 0.2s; }
+.contact a:hover { color: var(--accent); text-decoration: none; }
+.contact a:hover span { text-decoration: underline; text-underline-offset: 0.15em; }
+.contact svg { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--accent); }
+.contact .ic-fill { fill: currentColor; }
+.contact .ic-line { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 44rem) {
+  .intro-side { flex-direction: row; align-items: center; gap: 1.5rem; }
+  .intro-side .portrait { flex-shrink: 0; }
+}
+
+/* desktop: photo sized so the link list ends level with the Research Areas box */
+@media (min-width: 44.01rem) { .intro-side .portrait { width: 11.4rem; } }
